@@ -1,0 +1,434 @@
+<!-- SPDX-License-Identifier: MIT -->
+<title>gYachting Story Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Figtree:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a marina office's chart table. Reading sections at text width on chart paper; the availability strip reads like a booking sheet; the story map breaks out full width and scrolls sideways. */
+:root {
+  --chart: #e9f0f2; --paper: #fbfdfd; --ink: #102434; --muted: #4f6573; --line: #c6d4da;
+  --accent: #0f5f8c;
+  --act: #133a55; --act-ink: #f2f7fa; --step: #d5e6ee; --story: #fff1c2; --story-edge: #dcc677;
+  --cust: #1f63c6; --ops: #6a5a1c; --skip: #b23a2a; --dock: #157a5b; --supp: #7c46b8;
+  --booked: #133a55; --held: #e0a526; --block: #8a97a0; --turn: #c6d4da; --free: #ffffff;
+  --display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", sans-serif;
+  --body: "Figtree", "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --chart: #0d1a23; --paper: #11212c; --ink: #e2edf2; --muted: #98aebb; --line: #27404f;
+  --accent: #6cc3f0;
+  --act: #1d4a6a; --act-ink: #f2f7fa; --step: #18323f; --story: #3b3418; --story-edge: #5d5226;
+  --cust: #8db4ff; --ops: #d6c27a; --skip: #ff8a78; --dock: #5fd6ae; --supp: #c9a2ff;
+  --booked: #6cc3f0; --held: #e0a526; --block: #5d6d77; --turn: #27404f; --free: #11212c;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --chart: #0d1a23; --paper: #11212c; --ink: #e2edf2; --muted: #98aebb; --line: #27404f;
+  --accent: #6cc3f0;
+  --act: #1d4a6a; --act-ink: #f2f7fa; --step: #18323f; --story: #3b3418; --story-edge: #5d5226;
+  --cust: #8db4ff; --ops: #d6c27a; --skip: #ff8a78; --dock: #5fd6ae; --supp: #c9a2ff;
+  --booked: #6cc3f0; --held: #e0a526; --block: #5d6d77; --turn: #27404f; --free: #11212c;
+  color-scheme: dark }
+
+body { background: var(--paper); color: var(--ink); font: 17px/1.55 var(--body); }
+.wrap { max-width: 68rem; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 2.5rem 4rem; display: grid; gap: 3.5rem; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.05; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.3rem, 6vw, 3.6rem); font-weight: 800; letter-spacing: 0.005em; }
+h2 { font-size: 2rem; font-weight: 800; }
+h3 { font-size: 1.3rem; font-weight: 600; letter-spacing: 0.01em; }
+p { margin: 0; max-width: 65ch; }
+.eyebrow { font: 600 0.75rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lede { font-size: 1.15rem; color: var(--muted); max-width: 60ch; }
+header { display: grid; gap: 0.9rem; }
+section { display: grid; gap: 1.25rem; min-width: 0; }
+.stack { display: grid; gap: 0.75rem; min-width: 0; }
+.muted { color: var(--muted); }
+nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.95rem; }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code { font-family: var(--mono); font-size: 0.9em; }
+
+.differs { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; }
+.diff { background: var(--chart); border-left: 4px solid var(--accent); padding: 0.85rem 1rem; display: grid; gap: 0.35rem; align-content: start; min-width: 0; }
+.diff .code { font: 600 0.72rem/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+
+.sheetbox { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+table.sheet { border-collapse: separate; border-spacing: 3px; font-size: 0.85rem; min-width: 34rem; width: 100%; padding: 0.4rem; }
+.sheet th { font: 600 0.7rem/1.2 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); padding: 0.3rem 0.4rem; text-align: center; white-space: nowrap; background: none; border: 0; }
+.sheet th.res { text-align: left; color: var(--ink); text-transform: none; letter-spacing: 0; font: 600 0.85rem/1.2 var(--body); }
+.sheet th.res small { display: block; font: 400 0.72rem/1.2 var(--mono); color: var(--muted); }
+.sheet td { height: 2rem; border-radius: 3px; border: 1px solid var(--line); padding: 0; }
+.sheet tr.group th { text-align: left; padding-top: 0.6rem; color: var(--accent); }
+.s-booked { background: var(--booked); border-color: var(--booked) !important; }
+.s-held { background: var(--held); border-color: var(--held) !important; }
+.s-block { background: repeating-linear-gradient(135deg, var(--block) 0 4px, transparent 4px 8px); }
+.s-turn { background: var(--turn); }
+.s-free { background: var(--free); }
+.key { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.88rem; color: var(--muted); align-items: center; }
+.key i { display: inline-block; width: 1rem; height: 0.8rem; border-radius: 2px; vertical-align: -0.1rem; margin-right: 0.35rem; border: 1px solid var(--line); }
+
+.sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
+.side { border-top: 3px solid var(--c); padding-top: 0.75rem; display: grid; gap: 0.35rem; align-content: start; }
+.side h3 { color: var(--c); }
+.c-cust { --c: var(--cust); } .c-ops { --c: var(--ops); } .c-skip { --c: var(--skip); } .c-dock { --c: var(--dock); } .c-supp { --c: var(--supp); } .c-plat { --c: var(--accent); }
+
+.tablebox { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; }
+table.plain { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+.plain th, .plain td { text-align: left; vertical-align: top; padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--line); }
+.plain th { font: 600 0.75rem/1.3 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); background: var(--chart); }
+.plain tr:last-child td { border-bottom: 0; }
+td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+tr.total td { font-weight: 700; }
+tr.hold td { color: var(--muted); font-style: italic; }
+
+ol.life { list-style: none; padding: 0; margin: 0; display: grid; counter-reset: s; }
+ol.life li { counter-increment: s; display: grid; grid-template-columns: 2.2rem 1fr; gap: 0.75rem; padding: 0.55rem 0; border-bottom: 1px dashed var(--line); }
+ol.life li::before { content: counter(s); font: 600 0.85rem/1.6 var(--mono); color: var(--accent); }
+.who { font: 600 0.7rem/1 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--c); margin-left: 0.4rem; white-space: nowrap; }
+.when { font: 600 0.78rem/1 var(--mono); color: var(--muted); margin-right: 0.35rem; }
+
+dl.gloss { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 0.9rem 2rem; margin: 0; }
+dl.gloss div { display: grid; gap: 0.15rem; }
+dt { font-weight: 700; }
+dd { margin: 0; color: var(--muted); font-size: 0.95rem; }
+
+.personas { display: grid; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); gap: 1.25rem; }
+.persona { border: 1px solid var(--line); border-radius: 8px; padding: 1.1rem 1.2rem; display: grid; gap: 0.7rem; align-content: start; min-width: 0; }
+.persona .head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+.persona .role { font: 600 0.72rem/1 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--c); }
+.persona h3 { font-size: 1.5rem; }
+.persona .quote { font-style: italic; border-left: 3px solid var(--c); padding-left: 0.75rem; }
+.persona ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.2rem; font-size: 0.95rem; }
+.persona .label { font: 600 0.7rem/1 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.persona .drives { font-size: 0.9rem; color: var(--muted); }
+
+.boardband { background: var(--chart); border-block: 1px solid var(--line); }
+.boardinner { max-width: 68rem; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 2.5rem; display: grid; gap: 1.25rem; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.88rem; color: var(--muted); align-items: center; }
+.legend i { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 2px; vertical-align: -0.1rem; margin-right: 0.35rem; }
+.mapscroll { overflow-x: auto; padding-bottom: 0.75rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.map { display: grid; gap: 0.5rem; width: max-content; margin: 0 auto; }
+.card { border-radius: 3px; padding: 0.5rem 0.6rem; font-size: 0.85rem; line-height: 1.35; }
+.act { background: var(--act); color: var(--act-ink); font-family: var(--display); font-weight: 800; font-size: 1.05rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.6rem 0.7rem; }
+.act .who { color: var(--act-ink); opacity: 0.85; margin: 0; display: flex; align-items: center; gap: 0.35rem; font-family: var(--mono); }
+.act .who::before { content: ""; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--c); }
+.step { background: var(--step); font-weight: 700; }
+.story { background: var(--story); box-shadow: 0 1px 0 var(--story-edge); }
+.story.seed { background: transparent; border: 1px dashed var(--story-edge); color: var(--muted); font-style: italic; }
+.slice { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 0.75rem; border-top: 2px solid var(--ink); padding-top: 0.45rem; margin-top: 0.6rem; flex-wrap: wrap; }
+.slice b { font-family: var(--display); font-size: 1.2rem; }
+.slice .rid { font: 600 0.75rem/1 var(--mono); color: var(--accent); }
+.slice span.goal { color: var(--muted); font-size: 0.9rem; }
+.cell { display: grid; gap: 0.4rem; align-content: start; }
+.later { columns: 16rem; column-gap: 2rem; padding-left: 1.1rem; margin: 0; }
+.later li { break-inside: avoid; margin-bottom: 0.3rem; }
+.qs { display: grid; gap: 0.9rem; padding-left: 1.3rem; margin: 0; }
+.qs li { max-width: 70ch; }
+.qs b { display: block; }
+footer { color: var(--muted); font-size: 0.85rem; }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">gluon · application · draft 1, 2026-11-29</span>
+    <h1>gYachting: a yacht-hire primer and story map</h1>
+    <p class="lede">A boat for the days you have off, with a skipper if you need one, from one marina. It looks like gshop's e-commerce until three things bite: what's sold is days on a calendar, a boat and a skipper must both be free, and the boat comes back. What follows is the domain in one sitting, the people it serves, and a first cut of the map.</p>
+    <nav aria-label="Sections"><a href="#primer">Primer</a><a href="#personas">Personas</a><a href="#map">Story map</a><a href="#questions">Open questions</a></nav>
+  </header>
+
+  <section id="primer">
+    <span class="eyebrow">Part 1</span>
+    <h2>The domain in one sitting</h2>
+    <p>A yacht hire is a promise about days: this boat, these dates, at this marina, ready to sail. Between the booking and the handover the calendar is everything. A boat can be in only one place, a skipper can be on only one boat, and the weather, the yard and the last hire's damage all get a say before the lines come off.</p>
+
+    <div class="differs">
+      <div class="diff"><span class="code">vs gshop · 1</span><h3>Availability, not stock</h3><p>A boat or a skipper is a resource with a calendar. A booking takes its days; a hold keeps them while the customer checks out, then lapses.</p></div>
+      <div class="diff"><span class="code">vs gshop · 2</span><h3>Two resources, one booking</h3><p>Qualified to sail bareboat? Book the boat. Otherwise book a boat and a skipper, both free on every day of the hire, or neither.</p></div>
+      <div class="diff"><span class="code">vs gshop · 3</span><h3>The boat comes back</h3><p>Deposit to book, balance before the hire, a security deposit held at handover and released, or partly kept, after the return check.</p></div>
+    </div>
+
+    <div class="stack">
+      <h3>The booking sheet, week of 8 June</h3>
+      <p class="muted">Illustrative. <i>Sea Breeze</i> with a skipper on Fri–Sun needs both rows free on all three days. Tom is on <i>Osprey</i> on Saturday, so the skippered hire goes to Maya; <i>Kittiwake</i> is in the yard; <i>Puffin</i> is held for a customer at checkout.</p>
+      <div class="sheetbox"><table class="sheet" aria-label="Availability for the week of 8 June">
+        <thead><tr><th scope="col"></th><th scope="col">Mon 8</th><th scope="col">Tue 9</th><th scope="col">Wed 10</th><th scope="col">Thu 11</th><th scope="col">Fri 12</th><th scope="col">Sat 13</th><th scope="col">Sun 14</th></tr></thead>
+        <tbody>
+          <tr class="group"><th colspan="8">Boats</th></tr>
+          <tr><th class="res" scope="row">Sea Breeze<small>38 ft · 6 berths · £450</small></th><td class="s-booked" title="booked"></td><td class="s-booked" title="booked"></td><td class="s-turn" title="turnaround"></td><td class="s-free" title="free"></td><td class="s-booked" title="booked"></td><td class="s-booked" title="booked"></td><td class="s-booked" title="booked"></td></tr>
+          <tr><th class="res" scope="row">Kittiwake<small>32 ft · 4 berths · £320</small></th><td class="s-block" title="blocked: engine service"></td><td class="s-block" title="blocked"></td><td class="s-block" title="blocked"></td><td class="s-free" title="free"></td><td class="s-free" title="free"></td><td class="s-free" title="free"></td><td class="s-free" title="free"></td></tr>
+          <tr><th class="res" scope="row">Puffin<small>28 ft · 4 berths · £260</small></th><td class="s-free" title="free"></td><td class="s-free" title="free"></td><td class="s-free" title="free"></td><td class="s-free" title="free"></td><td class="s-held" title="held"></td><td class="s-held" title="held"></td><td class="s-free" title="free"></td></tr>
+          <tr><th class="res" scope="row">Osprey<small>44 ft · 8 berths · £620</small></th><td class="s-free" title="free"></td><td class="s-free" title="free"></td><td class="s-free" title="free"></td><td class="s-free" title="free"></td><td class="s-free" title="free"></td><td class="s-booked" title="booked"></td><td class="s-free" title="free"></td></tr>
+          <tr class="group"><th colspan="8">Skippers</th></tr>
+          <tr><th class="res" scope="row">Tom<small>£200 a day</small></th><td class="s-block" title="day off"></td><td class="s-free" title="free"></td><td class="s-free" title="free"></td><td class="s-free" title="free"></td><td class="s-free" title="free"></td><td class="s-booked" title="booked: Osprey"></td><td class="s-free" title="free"></td></tr>
+          <tr><th class="res" scope="row">Maya<small>£200 a day</small></th><td class="s-free" title="free"></td><td class="s-free" title="free"></td><td class="s-free" title="free"></td><td class="s-free" title="free"></td><td class="s-booked" title="booked: Sea Breeze"></td><td class="s-booked" title="booked: Sea Breeze"></td><td class="s-booked" title="booked: Sea Breeze"></td></tr>
+        </tbody>
+      </table></div>
+      <div class="key">
+        <span><i class="s-booked"></i>Booked</span>
+        <span><i class="s-held"></i>Held at checkout</span>
+        <span><i class="s-block"></i>Blocked: yard or day off</span>
+        <span><i class="s-turn"></i>Turnaround</span>
+        <span><i class="s-free"></i>Free</span>
+      </div>
+    </div>
+
+    <div class="sides">
+      <div class="side c-cust"><h3>Customer</h3><p>The right boat on the days they have off, with a skipper if they need one, and no surprises at the pontoon.</p></div>
+      <div class="side c-ops"><h3>Marina operations</h3><p>Runs the fleet: which boats are for hire, their day rates by season, and the days they're out for maintenance.</p></div>
+      <div class="side c-skip"><h3>Skipper</h3><p>Freelance, sets the days they're available; wants hires that fit their calendar and a boat that's ready.</p></div>
+      <div class="side c-dock"><h3>Dock hand</h3><p>Hands boats over and checks them back in: briefing, inventory, fuel, damage.</p></div>
+    </div>
+
+    <div class="stack">
+      <h3>Where the money goes</h3>
+      <p class="muted">An illustrative three-day hire of a 38-foot sailing yacht in high season, with a skipper. Real charter prices vary widely; these are round numbers.</p>
+      <div class="tablebox"><table class="plain">
+        <thead><tr><th>Line</th><th>When</th><th style="text-align:right">Amount</th></tr></thead>
+        <tbody>
+          <tr><td><i>Sea Breeze</i>, 38 ft, Fri–Sun, 3 days at £450</td><td>Booking</td><td class="num">£1,350.00</td></tr>
+          <tr><td>Skipper, 3 days at £200</td><td>Booking</td><td class="num">£600.00</td></tr>
+          <tr><td>Final clean</td><td>Booking</td><td class="num">£80.00</td></tr>
+          <tr class="total"><td>Hire total</td><td>Booking</td><td class="num">£2,030.00</td></tr>
+          <tr><td>Booking deposit, 30%</td><td>Booking</td><td class="num">£609.00</td></tr>
+          <tr><td>Balance</td><td>4 weeks before</td><td class="num">£1,421.00</td></tr>
+          <tr class="hold"><td>Security deposit, held on the card</td><td>Handover</td><td class="num">£1,500.00</td></tr>
+          <tr><td>Fuel, 18 L at £2.00</td><td>Return</td><td class="num">£36.00</td></tr>
+          <tr><td>Lost winch handle</td><td>Return</td><td class="num">£45.00</td></tr>
+          <tr class="total"><td>Kept from the security deposit</td><td>After the return check</td><td class="num">£81.00</td></tr>
+        </tbody>
+      </table></div>
+      <p class="muted">The rest of the security deposit, £1,419, is released.</p>
+    </div>
+
+    <div class="stack">
+      <h3>A hire's life, against the calendar</h3>
+      <ol class="life">
+        <li><span><span class="when">Mar</span><b>Boat found.</b> <i>Sea Breeze</i> is free Fri 12 – Sun 14 June; so is a skipper. <span class="who c-cust">customer</span></span></li>
+        <li><span><span class="when">Mar</span><b>Held.</b> Boat and skipper held for those three days while the customer checks out; nobody else can take them. <span class="who c-plat">platform</span></span></li>
+        <li><span><span class="when">Mar</span><b>Booked.</b> Deposit paid; the hold becomes a booking on both calendars. <span class="who c-cust">customer</span></span></li>
+        <li><span><span class="when">May</span><b>Balance paid.</b> Four weeks before the hire. <span class="who c-cust">customer</span></span></li>
+        <li><span><span class="when">Thu 11</span><b>Boat readied.</b> Cleaned, fuelled, inventory checked after the last hire. <span class="who c-dock">dock hand</span></span></li>
+        <li><span><span class="when">Fri 12, 09:00</span><b>Handover.</b> Crew list, briefing, inventory signed; security deposit held. <span class="who c-dock">dock hand</span></span></li>
+        <li><span><span class="when">Fri–Sun</span><b>Sailing.</b> Out and back to the marina; the skipper's in charge. <span class="who c-skip">skipper</span></span></li>
+        <li><span><span class="when">Sun 14, 17:00</span><b>Returned.</b> Fuel topped up, inventory and hull checked, damage noted. <span class="who c-dock">dock hand</span></span></li>
+        <li><span><span class="when">Mon 15</span><b>Settled.</b> Fuel and damage taken from the security deposit; the rest released; receipt sent. <span class="who c-plat">platform</span></span></li>
+        <li><span><span class="when">Mon 15</span><b>Free again.</b> <i>Sea Breeze</i> back on the calendar after the turnaround day. <span class="who c-plat">platform</span></span></li>
+        <li><span><span class="when">Later</span><b>Put right.</b> A disputed damage charge reviewed and refunded. <span class="who c-supp">support</span></span></li>
+      </ol>
+    </div>
+
+    <div class="stack">
+      <h3>Where it goes wrong</h3>
+      <div class="tablebox"><table class="plain">
+        <thead><tr><th>What happens</th><th>Usual handling</th></tr></thead>
+        <tbody>
+          <tr><td>The boat is free but no skipper is</td><td>Not bookable with a skipper; other dates or boats offered</td></tr>
+          <tr><td>The hold lapses before checkout</td><td>Boat and skipper released for others; customer searches again</td></tr>
+          <tr><td>Two customers try to book the same days</td><td>The first hold wins; the second is told the days have gone</td></tr>
+          <tr><td>The boat fails its pre-hire check</td><td>Swapped for a similar boat, or the hire cancelled and refunded</td></tr>
+          <tr><td>The skipper falls ill</td><td>Another skipper from those free; if none, hire moved or refunded</td></tr>
+          <tr><td>Weather too bad to sail</td><td>Skipper or marina decides; often days moved, sometimes credited</td></tr>
+          <tr><td>Late return</td><td>A late-return charge; the next hire's turnaround squeezed</td></tr>
+          <tr><td>Damage found at the return check</td><td>Repair cost taken from the security deposit, up to its amount</td></tr>
+          <tr><td>Customer cancels</td><td>Refund by how far ahead: full, part, or deposit kept</td></tr>
+          <tr><td>Customer claims bareboat but isn't qualified</td><td>Refused at handover unless a skipper is free; sometimes offered a skipper</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="stack">
+      <h3>Words the domain uses</h3>
+      <dl class="gloss">
+        <div><dt>Resource</dt><dd>Something with a calendar that can be booked: a boat, a skipper.</dd></div>
+        <div><dt>Availability</dt><dd>The days a resource is free; what's left once bookings, holds and blocks are taken out.</dd></div>
+        <div><dt>Hold</dt><dd>Days on one or more resources kept for one customer for a short time while they check out; it lapses unless they book.</dd></div>
+        <div><dt>Booking</dt><dd>Days taken on one or more resources by a paid hire.</dd></div>
+        <div><dt>Block</dt><dd>Days a resource isn't for hire: maintenance, a skipper's day off.</dd></div>
+        <div><dt>Turnaround</dt><dd>The gap a boat needs between hires to be cleaned and checked.</dd></div>
+        <div><dt>Hire (charter)</dt><dd>One booking of a boat for one or more whole days.</dd></div>
+        <div><dt>Bareboat</dt><dd>Hired without a skipper; the customer, or someone in their crew, is qualified to sail it.</dd></div>
+        <div><dt>Skippered</dt><dd>Hired with a professional skipper in charge.</dd></div>
+        <div><dt>Qualification</dt><dd>The certificate that lets a customer sail bareboat, such as a recognised day skipper or coastal skipper certificate.</dd></div>
+        <div><dt>Day rate</dt><dd>The price of a boat, or a skipper, for one day; boats' rates change with the season.</dd></div>
+        <div><dt>Booking deposit</dt><dd>The part of the hire paid to book.</dd></div>
+        <div><dt>Balance</dt><dd>The rest of the hire, due some weeks before it.</dd></div>
+        <div><dt>Security deposit</dt><dd>Held on the card at handover against fuel and damage; released, or partly kept, after the return check.</dd></div>
+        <div><dt>Handover</dt><dd>The boat passed to the crew: briefing, inventory, deposit.</dd></div>
+        <div><dt>Return check</dt><dd>The boat checked back in: fuel, inventory, hull, damage.</dd></div>
+        <div><dt>Marina, berth, pontoon</dt><dd>Where the boats live; one marina in gYachting.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="personas">
+    <span class="eyebrow">Part 2</span>
+    <h2>Personas</h2>
+    <p>Six people: two customers whose needs pull in different directions (a qualified sailor who wants the boat and nothing else, and a group who need a skipper), and one for each side behind the scenes. Each card ends with the stories the persona drives.</p>
+    <div class="personas" id="personaList"></div>
+  </section>
+</div>
+
+<div class="boardband" id="map">
+  <div class="boardinner">
+    <span class="eyebrow">Part 3</span>
+    <h2>Story map</h2>
+    <p>The backbone runs left to right in the order the work happens, from setting up the fleet to putting things right. Each slice below a line is a release: a thin, usable path end to end, not a component. Scroll sideways along the wall.</p>
+    <div class="legend">
+      <span><i style="background:var(--act)"></i>Activity</span>
+      <span><i style="background:var(--step)"></i>Step</span>
+      <span><i style="background:var(--story)"></i>Story</span>
+      <span><i style="border:1px dashed var(--story-edge)"></i>Seeded, not built</span>
+      <span class="c-cust"><i style="background:var(--c);border-radius:50%"></i>Customer</span>
+      <span class="c-ops"><i style="background:var(--c);border-radius:50%"></i>Marina ops</span>
+      <span class="c-skip"><i style="background:var(--c);border-radius:50%"></i>Skipper</span>
+      <span class="c-dock"><i style="background:var(--c);border-radius:50%"></i>Dock hand</span>
+      <span class="c-supp"><i style="background:var(--c);border-radius:50%"></i>Support</span>
+    </div>
+  </div>
+  <div class="mapscroll"><div class="map" id="storyMap" role="table" aria-label="gYachting story map"></div></div>
+  <div class="boardinner">
+    <h3>Later, not sliced yet</h3>
+    <ul class="later">
+      <li>Several marinas, one-way hires</li><li>Flotillas</li><li>Half-day and evening hires</li>
+      <li>Extras: dinghy, paddleboards, provisioning</li><li>Crew and hostess as further resources</li><li>Dynamic pricing by demand</li>
+      <li>Owner boats in the fleet</li><li>Reviews</li><li>Live weather and tides</li><li>Waitlist for a full weekend</li>
+    </ul>
+  </div>
+</div>
+
+<div class="wrap">
+  <section id="questions">
+    <span class="eyebrow">Part 4</span>
+    <h2>Open questions for you</h2>
+    <ol class="qs">
+      <li><b>How long is a hold kept, and does it block others?</b>Suggested: fifteen minutes, and yes, a held day isn't free to anyone else.</li>
+      <li><b>How is a boat and a skipper held together, all or nothing?</b>One request that holds several resources at once, or a hold per resource with a saga that releases the others when one fails?</li>
+      <li><b>What is a day?</b>Hire in whole days, handover in the morning and return in the afternoon of the last day. In which timezone are days counted, and is the return day free for the next hire?</li>
+      <li><b>Turnaround and blocks.</b>Is turnaround a block added after each booking, or a rule applied when availability is worked out? Suggested: a block, one day, from R1.</li>
+      <li><b>Which skipper?</b>Customer picks one, or the platform assigns any free skipper? Suggested: assigned in the skeleton; named skippers later.</li>
+      <li><b>Money: in full, or deposit and balance?</b>Suggested: in full in the skeleton; 30% deposit and the balance four weeks before from R1; security deposit held at handover from R2.</li>
+      <li><b>Cancellation policy.</b>Refund by how far ahead the hire is; what are the steps, and what happens to the skipper's fee?</li>
+      <li><b>Qualifications.</b>How a bareboat customer's qualification is recorded and checked, and who checks it: the platform at booking, or the dock hand at handover.</li>
+      <li><b>One identity with roles, or separate accounts?</b>Marina operations, skippers and dock hands need sign-in from Release 1.</li>
+      <li><b>Weather in the sandbox.</b>No weather or tide feeds are reachable. Weather calls are made by a person (skipper or marina ops), not fetched.</li>
+    </ol>
+  </section>
+  <footer>Draft for review. The agreed map becomes <code>apps/gyachting/docs/user-stories.md</code>.</footer>
+</div>
+
+<script>
+const personas = [
+  { c: "cust", role: "Customer", name: "Dan, 52", tag: "qualified sailor",
+    quote: "I've got my coastal skipper ticket. I want the boat, not a babysitter.",
+    about: "Sails most summers with old friends. Books a long weekend months ahead, around four diaries, and knows exactly which size of boat he wants.",
+    goals: ["A boat of the right size free on the days the crew can make", "Book it bareboat without a fuss", "The whole price up front"],
+    pains: ["A boat shown as free that isn't", "Proving his qualification again every year", "A security deposit that takes weeks to come back"],
+    drives: "Search by dates and size, bareboat booking, qualification on file, security deposit released quickly." },
+  { c: "cust", role: "Customer", name: "Aisha, 34", tag: "organising a group day out",
+    quote: "None of us can sail. I just need someone who can, and a date that works.",
+    about: "Organising a birthday sail for eight friends. Flexible on the boat, fixed on the Saturday.",
+    goals: ["Which boats come with a skipper on that Saturday", "One price for boat and skipper", "A clear idea of what to bring"],
+    pains: ["A boat that's free with no skipper to sail it", "Losing the booking while friends confirm", "Jargon"],
+    drives: "Search with a skipper, boat and skipper booked together, holds, a plain-English confirmation." },
+  { c: "ops", role: "Marina operations", name: "Rhys, 47", tag: "fleet manager",
+    quote: "A boat in the yard is a boat I can't sell. A boat sold that's in the yard is worse.",
+    about: "Runs the hire fleet at the marina: which boats are for hire, their rates by season, and when each is out for servicing.",
+    goals: ["A calendar of the whole fleet at a glance", "Maintenance blocked out without breaking bookings", "High-season days priced to sell"],
+    pains: ["Double bookings", "A boat hired out on the day of its engine service", "Boats idle between short hires"],
+    drives: "Fleet set-up, day rates by season, maintenance blocks, turnaround." },
+  { c: "skip", role: "Skipper", name: "Tom, 29", tag: "freelance",
+    quote: "Tell me the days you need me, and I'll tell you if I'm free. Don't book me on my day off.",
+    about: "Skippers for two or three marinas through the season. Sets his own availability and works the days he's offered.",
+    goals: ["Say which days he's available", "See his hires, with the crew and the boat", "No clashes with his other work"],
+    pains: ["Booked on a day he'd blocked", "Meeting the crew for the first time at the pontoon", "Late changes"],
+    drives: "Skipper availability, skipper's hires, hire changes told in time." },
+  { c: "dock", role: "Dock hand", name: "Kofi, 38", tag: "handovers and returns",
+    quote: "Ten minutes on the pontoon with the inventory saves an hour's argument on Sunday.",
+    about: "Readies boats, hands them over on a Friday morning and checks them back in on a Sunday afternoon, on a tablet.",
+    goals: ["Today's handovers and returns in one list", "An inventory to tick off", "Damage recorded with a note and a photo"],
+    pains: ["A returning boat with the next crew already waiting", "Arguments about damage that was already there"],
+    drives: "Handover, return check, fuel and damage charges, turnaround." },
+  { c: "supp", role: "Support", name: "Lena, 31", tag: "customer care",
+    quote: "Show me what was booked, what was handed over and what came back. Then I can be fair.",
+    about: "Handles calls about changes, cancellations, weather and disputed damage charges, within rules the business sets.",
+    goals: ["One timeline per hire: held, booked, paid, handed over, returned, settled", "Move a hire to other days in one action", "Refund by the cancellation policy"],
+    pains: ["Not knowing whether damage was there at handover", "Moving a hire only to find the skipper isn't free"],
+    drives: "Hire lookup and timeline, move a hire, cancellations and refunds, damage disputes." },
+];
+
+const activities = [
+  { name: "Run the fleet", c: "ops", who: "Marina ops", steps: [["boats", "Set up boats"], ["rates", "Set day rates"], ["block", "Block days"]] },
+  { name: "Run the skippers", c: "skip", who: "Skipper", steps: [["skavail", "Set my availability"], ["skhires", "See my hires"]] },
+  { name: "Find a boat", c: "cust", who: "Customer", steps: [["dates", "Choose dates"], ["free", "See what's free"], ["skipper", "Add a skipper"]] },
+  { name: "Book", c: "cust", who: "Customer", steps: [["hold", "Hold the days"], ["pay", "Pay"], ["confirm", "Get confirmation"]] },
+  { name: "Change my mind", c: "cust", who: "Customer", steps: [["move", "Move the dates"], ["cancel", "Cancel"]] },
+  { name: "Hand over", c: "dock", who: "Dock hand", steps: [["ready", "Ready the boat"], ["handover", "Hand over"]] },
+  { name: "Return", c: "dock", who: "Dock hand", steps: [["checkin", "Check the boat back in"], ["damage", "Record fuel and damage"]] },
+  { name: "Settle", c: "cust", who: "Customer", steps: [["owed", "Pay what's owed"], ["hear", "Hear what changed"]] },
+  { name: "Make it right", c: "supp", who: "Support", steps: [["lookup", "Look up a hire"], ["refund", "Refund"]] },
+];
+
+// "~" marks a seeded stand-in rather than a built story.
+const releases = [
+  { id: "R0", name: "Walking skeleton", goal: "One marina, a small seeded fleet and two skippers: a hire goes from search to return, with and without a skipper.", stories: {
+    boats: ["~Fleet seeded: boats with names, sizes and a day rate each"], rates: ["~One day rate per boat, all year"],
+    skavail: ["~Skippers seeded, available every day"], skhires: ["The skipper's booked hires"],
+    dates: ["Pick a start date and a number of days"], free: ["Boats free on every day of the hire"], skipper: ["Bareboat or skippered: skippered shows only boats with a skipper free too"],
+    hold: ["Boat, and skipper if wanted, held together, or neither"], pay: ["Pay the hire in full with a saved test card; the hold becomes a booking"], confirm: ["Email: the hire booked"],
+    handover: ["Today's handovers", "Mark handed over"], checkin: ["Today's returns", "Mark returned"],
+    hear: ["Email: returned, hire complete"], lookup: ["See a hire and its timeline"] } },
+  { id: "R1", name: "Real availability", goal: "The calendar is the product: held, blocked, turned around and changeable.", stories: {
+    boats: ["Staff sign in", "Add, edit, retire a boat"], rates: ["Day rates by season"],
+    block: ["Block a boat for maintenance", "Block refused when it would break a booking", "Turnaround day after each hire"],
+    skavail: ["Skipper signs in", "Skipper sets available and blocked days"], skhires: ["Skipper told of new and changed hires"],
+    free: ["Fleet calendar for marina ops", "Nearest free dates offered"],
+    hold: ["Hold lapses after fifteen minutes, then released", "Two customers, one boat: the first hold wins"],
+    pay: ["Booking deposit to book", "Balance due before the hire"],
+    move: ["Move a hire to free days, boat and skipper together"], cancel: ["Cancel, refund by how far ahead"],
+    hear: ["Reminder before a hold lapses", "Reminder: balance due"] } },
+  { id: "R2", name: "Real handovers", goal: "The boat comes back, and what comes back settles the money.", stories: {
+    skipper: ["Bareboat needs a qualification on file"],
+    ready: ["Pre-hire checklist", "Boat fails the check: swap for a similar one or cancel"],
+    handover: ["Inventory signed at handover", "Security deposit held"],
+    checkin: ["Return checklist: fuel, inventory, hull"], damage: ["Fuel charged", "Damage recorded with a note and a photo"],
+    owed: ["Fuel and damage taken from the security deposit; the rest released"], hear: ["Told what was kept from the deposit and what's released"] } },
+  { id: "R3", name: "Trust and care", goal: "When the weather or the boat lets the customer down, it's put right quickly.", stories: {
+    free: ["Boat pages with photos and specs", "Book my boat again"], handover: ["Crew list before the hire"],
+    move: ["Weather: move the hire or take a credit"], skhires: ["Skipper falls ill: another free skipper assigned, or the customer told"],
+    checkin: ["Late return charged"], lookup: ["Handover and return checks on the timeline"],
+    refund: ["Refund a disputed damage charge", "Credit for a hire lost to the weather"] } },
+];
+
+const esc = s => s.replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+
+document.getElementById("personaList").innerHTML = personas.map(p => `
+  <article class="persona c-${p.c}">
+    <div class="head"><h3>${esc(p.name)}</h3><span class="role">${esc(p.role)} · ${esc(p.tag)}</span></div>
+    <p class="quote">“${esc(p.quote)}”</p>
+    <p>${esc(p.about)}</p>
+    <div><span class="label">Goals</span><ul>${p.goals.map(g => `<li>${esc(g)}</li>`).join("")}</ul></div>
+    <div><span class="label">Frustrations</span><ul>${p.pains.map(g => `<li>${esc(g)}</li>`).join("")}</ul></div>
+    <p class="drives"><b>Drives:</b> ${esc(p.drives)}</p>
+  </article>`).join("");
+
+const steps = activities.flatMap(a => a.steps.map(([id, name]) => ({ id, name })));
+const map = document.getElementById("storyMap");
+map.style.gridTemplateColumns = `repeat(${steps.length}, 9.5rem)`;
+let html = "";
+let col = 1;
+for (const a of activities) {
+  html += `<div class="card act c-${a.c}" role="columnheader" style="grid-column:${col} / span ${a.steps.length}"><span>${esc(a.name)}</span><span class="who">${esc(a.who)}</span></div>`;
+  col += a.steps.length;
+}
+html += steps.map(s => `<div class="card step" role="columnheader">${esc(s.name)}</div>`).join("");
+for (const r of releases) {
+  html += `<div class="slice" role="row"><span class="rid">${r.id}</span><b>${esc(r.name)}</b><span class="goal">${esc(r.goal)}</span></div>`;
+  html += steps.map(s => {
+    const items = r.stories[s.id] || [];
+    return `<div class="cell" role="cell">${items.map(t => t.startsWith("~")
+      ? `<div class="card story seed">${esc(t.slice(1))}</div>`
+      : `<div class="card story">${esc(t)}</div>`).join("")}</div>`;
+  }).join("");
+}
+map.innerHTML = html;
+</script>
