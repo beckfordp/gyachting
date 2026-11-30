@@ -45,24 +45,22 @@ gYachting builds on what gluon already has rather than starting again:
   the contract harness (`tests/contract`) and the Playwright acceptance suite
   (`tests/acceptance`), the sandbox's export and save.
 
-## Reuse is harvested
-1. **As is** where a gluon service fits: gYachting runs its own instance of it.
-2. **Copied** where it needs changes: gYachting copies the service into `services/` with a
-   `gy-` prefix (`gy-order-service-rs`) and changes its own copy.
-3. **Folded back** where a change is generic: gYachting raises a change request in that
-   service's gluon backlog (`services/<service>-rs/conductor/tracks.md`, `## Backlog`,
-   "CR from gyachting: …"), to be taken into the gluon service later.
-
-Using as is and copying pull against each other: a copy is quick and free to change but
-drifts from gluon; as is keeps one service but constrains gYachting. Where the line falls
-is open, to be settled here.
+## Reuse, not copies
+1. **As they are** where a gluon service fits: gYachting runs its own instance of it.
+2. **Changed in gluon** where it doesn't: gYachting raises a change request in that service's
+   gluon backlog (`services/<service>-rs/conductor/tracks.md`, `## Backlog`,
+   "CR from gyachting: …"). The service gains a generic interface beside the one it has, so
+   what already uses it keeps working. gYachting never copies a gluon service.
+3. **gYachting's own services** only for what's gYachting's alone and gluon has nothing like, under
+   `services/` with a `gy-` prefix. A service any application could use is proposed to
+   gluon instead, as a change request.
 
 ## Layout
 ```
 gyachting/
 ├── conductor/      product, tech stack, workflow, tracks
 ├── docs/           primer, personas, story map, user stories, open questions, ADRs
-├── services/       gYachting's services, own and gy- copies, each its own repo (gitignored here)
+├── services/       gYachting's own services, each its own repo (gitignored here)
 └── frontends/      gYachting's frontends, each its own repo (gitignored here)
 ```
 

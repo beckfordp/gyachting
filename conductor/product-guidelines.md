@@ -13,9 +13,9 @@ check. The same word in stories, APIs, events and UI.
   (US-N, tasks naming the service).
 
 ## Reuse
-- [Reuse is harvested](../README.md#reuse-is-harvested): gluon services as they are where
-  they fit; a `gy-` copy where gYachting needs changes; generic changes raised as change
-  requests in the gluon service's backlog.
+- [Reuse, not copies](../README.md#reuse-not-copies): gluon services as they are where
+  they fit; where they don't, a change request in the gluon service's backlog. Never a
+  copy of a gluon service.
 
 ## Repo hygiene
 - Commits: `<type>(<scope>): <description>`, one line.
